@@ -4,10 +4,7 @@ import com.serenity.entity.User;
 import com.serenity.service.UserService;
 import com.serenity.util.HibernateUtil;
 import javafx.application.Application;
-import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -51,8 +48,12 @@ public class Main extends Application {
 
     @Override
     public void stop() {
-        HibernateUtil.shutdown();
-        System.out.println("System shut down successfully.");
+        try {
+            HibernateUtil.shutdown();
+            System.out.println("System shut down successfully.");
+        } catch (Throwable e) {
+            System.err.println("Shutdown skipped due to initialization failure: " + e.getMessage());
+        }
     }
 
     public static void main(String[] args) {

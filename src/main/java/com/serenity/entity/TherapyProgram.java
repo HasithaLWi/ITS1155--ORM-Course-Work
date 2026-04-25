@@ -1,39 +1,53 @@
 package com.serenity.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.ToString;
-
-import java.util.HashSet;
-import java.util.Set;
+import lombok.*;
+import java.math.BigDecimal;
+import java.util.List;
 
 @Entity
 @Table(name = "therapy_programs")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class TherapyProgram {
-    
-    @Id
-    @Column(name = "program_id", length = 10)
-    private String programId; // e.g., MT1001
 
-    @Column(name = "program_name", nullable = false)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "program_id", unique = true, nullable = false, length = 20)
+    private String programId;
+
+    @Column(name = "program_name", nullable = false, length = 150)
     private String programName;
 
-    @Column(nullable = false)
+    @Column(name = "duration", nullable = false, length = 50)
     private String duration;
 
-    @Column(nullable = false)
-    private Double fee;
+    @Column(name = "fee", nullable = false, precision = 12, scale = 2)
+    private BigDecimal fee;
 
-    @ManyToMany(mappedBy = "programs")
-    @ToString.Exclude // Prevent circular reference in toString
-    private Set<Therapist> therapists = new HashSet<>();
-    
-    @ManyToMany(mappedBy = "enrolledPrograms")
+    @Column(name = "description", columnDefinition = "TEXT")
+    private String description;
+
+    @Column(name = "active")
+    @Builder.Default
+    private boolean active = true;
+
+    @OneToMany(mappedBy = "therapyProgram", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @ToString.Exclude
-    private Set<Patient> enrolledPatients = new HashSet<>();
+    @EqualsAndHashCode.Exclude
+    private List<Registration> registrations;
+
+    @OneToMany(mappedBy = "therapyProgram", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<TherapySession> therapySessions;
+
+    @ManyToMany(mappedBy = "therapyPrograms", fetch = FetchType.LAZY)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<Therapist> therapists;
 }

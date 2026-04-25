@@ -1,47 +1,73 @@
 package com.serenity.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.ToString;
-
-import java.util.HashSet;
-import java.util.Set;
+import lombok.*;
+import java.time.LocalDate;
+import java.util.List;
 
 @Entity
 @Table(name = "patients")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class Patient {
-    
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private String name;
+    @Column(name = "patient_code", unique = true, nullable = false, length = 20)
+    private String patientCode;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "full_name", nullable = false, length = 100)
+    private String fullName;
+
+    @Column(name = "date_of_birth")
+    private LocalDate dateOfBirth;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "gender", length = 10)
+    private Gender gender;
+
+    @Column(name = "email", unique = true, length = 100)
     private String email;
 
-    @Column(nullable = false)
+    @Column(name = "phone", nullable = false, length = 15)
     private String phone;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(name = "address", columnDefinition = "TEXT")
+    private String address;
+
+    @Column(name = "emergency_contact", length = 100)
+    private String emergencyContact;
+
+    @Column(name = "emergency_phone", length = 15)
+    private String emergencyPhone;
+
+    @Column(name = "medical_history", columnDefinition = "TEXT")
     private String medicalHistory;
 
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-        name = "patient_program",
-        joinColumns = @JoinColumn(name = "patient_id"),
-        inverseJoinColumns = @JoinColumn(name = "program_id")
-    )
-    @ToString.Exclude
-    private Set<TherapyProgram> enrolledPrograms = new HashSet<>();
+    @Column(name = "registration_date")
+    @Builder.Default
+    private LocalDate registrationDate = LocalDate.now();
 
-    @OneToMany(mappedBy = "patient", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "patient", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @ToString.Exclude
-    private Set<TherapySession> sessions = new HashSet<>();
+    @EqualsAndHashCode.Exclude
+    private List<Registration> registrations;
+
+    @OneToMany(mappedBy = "patient", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<TherapySession> therapySessions;
+
+    @OneToMany(mappedBy = "patient", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<Payment> payments;
+
+    public enum Gender {
+        MALE, FEMALE, OTHER
+    }
 }

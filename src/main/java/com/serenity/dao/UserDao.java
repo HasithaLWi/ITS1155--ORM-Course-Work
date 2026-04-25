@@ -1,22 +1,13 @@
 package com.serenity.dao;
 
 import com.serenity.entity.User;
-import com.serenity.util.HibernateUtil;
-import org.hibernate.Session;
-import org.hibernate.query.Query;
+import java.util.List;
+import java.util.Optional;
 
-public class UserDao extends GenericDao<User> {
-
-    public UserDao() {
-        super(User.class);
-    }
-
-    public User findByUsername(String username) {
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            String hql = "FROM User u WHERE u.username = :username";
-            Query<User> query = session.createQuery(hql, User.class);
-            query.setParameter("username", username);
-            return query.uniqueResult();
-        }
-    }
+public interface UserDAO extends GenericDAO<User, Long> {
+    Optional<User> findByUsername(String username);
+    Optional<User> findByEmail(String email);
+    List<User> findByRole(User.Role role);
+    boolean existsByUsername(String username);
+    boolean existsByEmail(String email);
 }

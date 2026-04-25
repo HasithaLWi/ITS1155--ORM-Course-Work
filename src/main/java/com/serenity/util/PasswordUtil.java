@@ -3,14 +3,18 @@ package com.serenity.util;
 import org.mindrot.jbcrypt.BCrypt;
 
 public class PasswordUtil {
-    
-    // Hash a password using BCrypt
-    public static String hashPassword(String plainTextPassword) {
-        return BCrypt.hashpw(plainTextPassword, BCrypt.gensalt());
+
+    private static final int LOG_ROUNDS = 12;
+
+    public static String hashPassword(String plainPassword) {
+        return BCrypt.hashpw(plainPassword, BCrypt.gensalt(LOG_ROUNDS));
     }
 
-    // Verify a password
-    public static boolean checkPassword(String plainTextPassword, String hashedPassword) {
-        return BCrypt.checkpw(plainTextPassword, hashedPassword);
+    public static boolean verifyPassword(String plainPassword, String hashedPassword) {
+        try {
+            return BCrypt.checkpw(plainPassword, hashedPassword);
+        } catch (Exception e) {
+            return false;
+        }
     }
 }
